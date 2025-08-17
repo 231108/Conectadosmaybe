@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONECTADOS+ — Plataforma para Adultos Mayores</title>
+<meta name="description" content="Plataforma elegante y simple para reducir la soledad y el aburrimiento en adultos mayores: conversaciones, talleres, cocina, videollamadas, recordatorios, pagos y juegos.">
+<style>
+  /* ========= PALETA Y BASE ========= */
+  :root{
+    --negro:#111111;
+    --blanco:#ffffff;
+    --beige:#f6f1e7;
+    --dorado:#b99b6b;      /* dorado suave */
+    --dorado-osc:#9d8258;
+    --borde:#e6dccd;       /* beige grisáceo */
+    --texto:#2e2e2e;
+    --radio:18px;
+    --sombra:0 12px 34px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background:var(--beige); color:var(--texto);
+  }
+  h1,h2,h3{color:var(--negro); margin:0 0 .6rem}
+  p{line-height:1.6}
+  a{color:var(--dorado); text-decoration:none}
+  a:hover{color:var(--dorado-osc)}
+  .card{
+    background:var(--blanco); border:1px solid var(--borde); border-radius:var(--radio); box-shadow:var(--sombra);
+  }
+  .pad{padding:16px}
+  .btn{
+    border:none; background:var(--dorado); color:#fff; font-weight:800; padding:14px 22px; border-radius:999px; cursor:pointer;
+    box-shadow:0 10px 22px rgba(185,155,107,.32);
+  }
+  .btn:hover{background:var(--dorado-osc)}
+  .ghost{border:1px dashed var(--dorado); background:transparent; color:var(--texto); border-radius:999px; padding:10px 14px; font-weight:800; cursor:pointer}
+  .negro{background:var(--negro)!important;color:#fff!important}
+  .chip{display:inline-block; padding:8px 12px; border-radius:999px; background:#efe7d9; border:1px solid var(--borde); font-weight:700; margin:4px}
+
+  /* ========= HEADER ========= */
+  header{
+    position:sticky; top:0; z-index:50; background:var(--negro); color:#fff; padding:12px 16px; box-shadow:0 2px 12px rgba(0,0,0,.25);
+    display:flex; align-items:center; gap:10px; justify-content:center; letter-spacing:.6px; font-weight:900;
+  }
+  .logo svg{width:34px;height:34px;fill:var(--dorado)}
+
+  /* ========= CONTENEDOR ========= */
+  main{max-width:1080px; margin:26px auto; padding:0 16px}
+
+  /* ========= LANDING ========= */
+  #landing{text-align:center}
+  #landing h1{font-size:clamp(1.6rem,3vw,2.2rem)}
+  .chips{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:8px 0 4px}
+
+  /* ========= PLATAFORMA ========= */
+  #platform{display:none}
+  nav.tabs{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:14px}
+  .tab{
+    display:flex; align-items:center; gap:8px; min-width:150px; justify-content:center; padding:10px 16px; cursor:pointer;
+    background:var(--blanco); border:1px solid var(--borde); border-radius:999px; font-weight:800; color:#222;
+  }
+  .tab:hover{border-color:var(--dorado)}
+  .tab.active{background:var(--dorado); color:#fff; border-color:transparent}
+  .tab svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .section{display:none}
+  .section.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  /* ========= LAYOUTS ========= */
+  .grid-2{display:grid; grid-template-columns:1.25fr .75fr; gap:12px}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  @media (max-width:900px){ .grid-2{grid-template-columns:1fr} .grid-3{grid-template-columns:1fr 1fr} }
+  @media (max-width:620px){ .grid-3{grid-template-columns:1fr} }
+
+  /* ========= MAPA (SVG) ========= */
+  .map{aspect-ratio:16/10; border-radius:var(--radio); overflow:hidden; border:1px solid var(--borde);
+    background: radial-gradient(1200px 600px at 30% 10%, #fff 0, #f6efe3 55%, #ece4d7 100%);}
+  .map svg{width:100%; height:100%}
+  .pin{fill:var(--dorado); stroke:#6e5a38; stroke-width:.8; cursor:pointer; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2));}
+
+  /* ========= CONTACTO + CHAT ========= */
+  .panel{border:1px solid var(--borde); border-radius:var(--radio); background:#fff}
+  .contacto{display:flex; align-items:center; gap:10px}
+  .avatar{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#d8c6a5,#b99b6b)}
+  .mini-chat{border-top:1px dashed var(--borde); padding-top:8px; max-height:230px; overflow:auto; margin-top:8px}
+  .bubble{background:#f7efe4; border-radius:14px; padding:10px 12px; width:max-content; margin:6px 0}
+  .me{background:#e9dec9}
+
+  /* ========= TARJETAS ========= */
+  .card h3{margin:6px 0; color:var(--negro)}
+  .meta{color:#666; font-size:.95rem; margin-bottom:6px}
+  .enroll,.select,.join,.toggle{border:none; cursor:pointer; font-weight:800; border-radius:10px; padding:10px 12px; background:var(--negro); color:#fff}
+  .enroll:hover,.select:hover,.join:hover,.toggle:hover{opacity:.92}
+
+  /* ========= RECORDATORIOS ========= */
+  .rem-form{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+  .rem-form input,.rem-form select{
+    border:1px solid var(--borde); border-radius:10px; padding:10px 12px; font-weight:700; background:#fff
+  }
+  .rem-list{display:grid; gap:8px}
+  .rem-item{display:flex; align-items:center; gap:10px; border:1px solid var(--borde); border-radius:12px; padding:10px; background:#fff}
+  .rem-item.done{opacity:.55; text-decoration:line-through}
+
+  /* ========= JUEGO MEMORIA ========= */
+  .game-area{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  @media (max-width:620px){ .game-area{grid-template-columns:repeat(3,1fr)} }
+  .card-mem{
+    position:relative; height:90px; border-radius:12px; cursor:pointer; border:1px solid var(--borde);
+    transform-style:preserve-3d; transition: transform .35s ease;
+    background:linear-gradient(160deg,#fff,#f3ecdf);
+  }
+  .card-mem.flip{transform:rotateY(180deg)}
+  .face{
+    position:absolute; inset:0; backface-visibility:hidden; display:grid; place-items:center; border-radius:12px; font-size:28px; font-weight:900;
+  }
+  .front{background:#eee3d3; color:#6d5b3e}
+  .back{transform:rotateY(180deg); background:#fff}
+  .badge{display:inline-block; padding:6px 10px; border-radius:999px; background:#efe7d9; border:1px solid var(--borde); font-weight:800}
+
+  /* ========= MODAL SIMPLE ========= */
+  .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.45)}
+  .modal .box{background:#fff; border-radius:16px; border:1px solid var(--borde); width:min(520px,92vw); padding:16px; box-shadow:var(--sombra)}
+  .modal header{position:static; background:#fff; color:#111; box-shadow:none; padding:0; justify-content:space-between}
+  .modal .actions{display:flex; gap:8px; justify-content:flex-end}
+  .close{background:transparent; border:1px solid var(--borde); border-radius:10px; padding:8px 12px; cursor:pointer}
+
+  footer{margin:28px 0 0; background:var(--negro); color:#fff; text-align:center; padding:12px}
+</style>
+</head>
+<body>
+  <!-- ====== HEADER ====== -->
+  <header>
+    <div class="logo" aria-label="Logo">
+      <!-- Corazón/manos simple -->
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58s-22-12.1-22-29a13 13 0 0126 0 13 13 0 0126 0c0 16.9-22 29-22 29z"/></svg>
+    </div>
+    CONECTADOS+
+  </header>
+
+  <main>
+    <!-- ====== LANDING ====== -->
+    <section id="landing" class="card pad" aria-label="Inicio">
+      <h1>Bienvenido a CONECTADOS+</h1>
+      <p>
+        Una plataforma <strong>elegante y simple</strong> para que los adultos mayores se sientan
+        acompañados, activos y conectados. Conversaciones, talleres, cocina saludable, videollamadas,
+        recordatorios, juegos y pagos — todo en un solo lugar.
+      </p>
+      <div class="chips">
+        <span class="chip">Interfaz simple</span>
+        <span class="chip">Íconos grandes</span>
+        <span class="chip">Accesible</span>
+        <span class="chip">Colores sobrios</span>
+      </div>
+      <p style="margin-top:12px">
+        <button id="btnEntrar" class="btn">Unirme ahora</button>
+      </p>
+      <p style="font-size:.95rem;opacity:.85">
+        ¿Problemas con el botón? <a href="#abrir" id="linkRespaldo">Entrar a la plataforma</a>
+      </p>
+    </section>
+
+    <!-- ====== PLATAFORMA ====== -->
+    <section id="platform" class="card" aria-label="Plataforma">
+      <nav class="tabs" aria-label="Menú principal">
+        <button class="tab active" data-tab="conversaciones">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Conversaciones
+        </button>
+        <button class="tab" data-tab="talleres">
+          <svg viewBox="0 0 24 24"><path d="M12 19l7-7 2 2-7 7-2-2zM18.5 2.5a2.12 2.12 0 0 1 3 3l-3 3-2-2 3-3zM2 12v3h3l9.28-9.28-3-3L2 12z"/></svg>
+          Talleres
+        </button>
+        <button class="tab" data-tab="cocina">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 6h-2l-1-2H8l-1 2H5v2h14z"/></svg>
+          Cocina
+        </button>
+        <button class="tab" data-tab="videollamadas">
+          <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7zM1 5h16v14H1z"/></svg>
+          Videollamadas
+        </button>
+        <button class="tab" data-tab="recordatorios">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Recordatorios
+        </button>
+        <button class="tab" data-tab="pagos">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Pago
+        </button>
+        <button class="tab" data-tab="juegos">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Juegos
+        </button>
+      </nav>
+
+      <!-- Conversaciones -->
+      <section id="conversaciones" class="section active pad" role="tabpanel">
+        <h2>Conversaciones</h2>
+        <div class="grid-2">
+          <div class="map" aria-label="Mapa de contactos">
+            <svg viewBox="0 0 800 500" role="img" aria-label="Mapa estilizado">
+              <ellipse cx="180" cy="150" rx="140" ry="90" fill="#efe6d7"></ellipse>
+              <ellipse cx="420" cy="240" rx="190" ry="120" fill="#f2eadc"></ellipse>
+              <ellipse cx="650" cy="120" rx="120" ry="80" fill="#efe6d7"></ellipse>
+              <ellipse cx="620" cy="360" rx="150" ry="90" fill="#f2eadc"></ellipse>
+              <circle class="pin" data-id="0" cx="160" cy="130" r="9" title="Ana (Quito)"></circle>
+              <circle class="pin" data-id="1" cx="260" cy="220" r="9" title="José (Cuenca)"></circle>
+              <circle class="pin" data-id="2" cx="430" cy="190" r="9" title="Luz (Guayaquil)"></circle>
+              <circle class="pin" data-id="3" cx="580" cy="350" r="9" title="Carmen (Ambato)"></circle>
+            </svg>
+          </div>
+          <div class="panel pad">
+            <div id="info" class="contacto">
+              <div id="avatar" class="avatar">AP</div>
+              <div>
+                <strong id="nombre">Ana Pérez</strong><br>
+                <small id="nota">Quito • Tejido y bingo</small>
+              </div>
+            </div>
+            <div id="chat" class="mini-chat" aria-live="polite">
+              <div class="bubble">Hola, ¿te unes al taller de memoria hoy?</div>
+              <div class="bubble me">¡Sí! ¿A qué hora empieza?</div>
+              <div class="bubble">A las 16h00. Te mando el enlace 😊</div>
+            </div>
+            <p style="margin-top:8px">
+              <button id="btnMsg" class="ghost">Enviar “¡Hola!” (simulación)</button>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Talleres -->
+      <section id="talleres" class="section pad" role="tabpanel">
+        <h2>Talleres</h2>
+        <div class="grid-3">
+          <article class="card pad">
+            <h3>Pintura & Manualidades</h3>
+            <div class="meta">Lunes 16:00 — Nivel básico</div>
+            <p>Aprende técnicas sencillas para crear piezas decorativas.</p>
+            <button class="enroll">Inscribirme</button>
+          </article>
+          <article class="card pad">
+            <h3>Memoria Activa</h3>
+            <div class="meta">Martes 10:30 — Gimnasia cerebral</div>
+            <p>Juegos y dinámicas para estimular la mente.</p>
+            <button class="enroll">Inscribirme</button>
+          </article>
+          <article class="card pad">
+            <h3>Baile Suave</h3>
+            <div class="meta">Miércoles 17:00 — Salsa & Pasodoble</div>
+            <p>Mejora el ánimo y el equilibrio con movimiento adaptado.</p>
+            <button class="enroll">Inscribirme</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Cocina -->
+      <section id="cocina" class="section pad" role="tabpanel">
+        <h2>Cocina saludable</h2>
+        <article class="card pad">
+          <h3>Sopa de verduras ligera</h3>
+          <div class="meta">25 min • Baja en sodio • 2 porciones</div>
+          <p>Reconfortante y fácil de digerir.</p>
+          <button class="toggle" data-target="r1">Ver receta</button>
+          <div id="r1" style="display:none; margin-top:8px">
+            <strong>Ingredientes:</strong>
+            <ul><li>Zanahoria, apio, zapallo</li><li>Cebolla, ajo, perejil</li><li>Caldo bajo en sal</li></ul>
+            <strong>Pasos:</strong>
+            <ol><li>Saltear verduras 3–4 min.</li><li>Añadir caldo y hervir 15 min.</li><li>Rectificar sal y servir.</li></ol>
+          </div>
+        </article>
+        <article class="card pad">
+          <h3>Ensalada de quinoa</h3>
+          <div class="meta">20 min • Rica en fibra • 3 porciones</div>
+          <p>Colorida y nutritiva, ideal para el almuerzo.</p>
+          <button class="toggle" data-target="r2">Ver receta</button>
+          <div id="r2" style="display:none; margin-top:8px">
+            <strong>Ingredientes:</strong>
+            <ul><li>Quinoa cocida</li><li>Tomate, pepino, pimiento</li><li>Aceite de oliva y limón</li></ul>
+            <strong>Pasos:</strong>
+            <ol><li>Mezclar quinoa con vegetales.</li><li>Aliñar con aceite y limón.</li><li>Refrigerar 10 min y servir.</li></ol>
+          </div>
+        </article>
+      </section>
+
+      <!-- Videollamadas -->
+      <section id="videollamadas" class="section pad" role="tabpanel">
+        <h2>Videollamadas</h2>
+        <div class="card pad" style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+          <div><strong>Reunión familiar</strong><br><small>Hoy 18:00</small></div>
+          <button class="join" data-title="Reunión familiar">Unirme</button>
+        </div>
+        <div class="card pad" style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px">
+          <div><strong>Club de lectura</strong><br><small>Mañana 17:30</small></div>
+          <button class="join" data-title="Club de lectura">Unirme</button>
+        </div>
+      </section>
+
+      <!-- Recordatorios -->
+      <section id="recordatorios" class="section pad" role="tabpanel">
+        <h2>Recordatorios</h2>
+        <form id="remForm" class="rem-form">
+          <input id="remText" type="text" placeholder="Ej. Tomar medicación" required />
+          <input id="remDate" type="date" />
+          <select id="remTime"><option>08:00</option><option>12:00</option><option>18:00</option></select>
+          <button class="btn" type="submit">Agregar</button>
+        </form>
+        <div id="remList" class="rem-list"></div>
+      </section>
+
+      <!-- Pagos -->
+      <section id="pagos" class="section pad" role="tabpanel">
+        <h2>Pago y planes</h2>
+        <div class="grid-3">
+          <article class="card pad">
+            <h3>Plan Básico</h3>
+            <p><strong>$6/mes</strong></p>
+            <ul><li>Conversaciones</li><li>2 talleres/mes</li><li>Recordatorios</li></ul>
+            <button class="select" data-plan="Básico" data-price="6">Seleccionar</button>
+          </article>
+          <article class="card pad">
+            <h3>Plan Completo</h3>
+            <p><strong>$12/mes</strong></p>
+            <ul><li>Todo lo del Básico</li><li>Talleres ilimitados</li><li>Videollamadas grupales</li></ul>
+            <button class="select" data-plan="Completo" data-price="12">Seleccionar</button>
+          </article>
+          <article class="card pad">
+            <h3>Plan Familiar</h3>
+            <p><strong>$18/mes</strong></p>
+            <ul><li>Hasta 3 miembros</li><li>Soporte prioritario</li><li>Beneficios especiales</li></ul>
+            <button class="select" data-plan="Familiar" data-price="18">Seleccionar</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Juegos (Memoria) -->
+      <section id="juegos" class="section pad" role="tabpanel">
+        <h2>Juegos — Memoria</h2>
+        <p class="badge">Encuentra las parejas</p>
+        <div id="stats" style="margin:8px 0 12px"><strong>Movimientos:</strong> <span id="moves">0</span> • <strong>Parejas:</strong> <span id="matches">0</span>/6</div>
+        <div id="game" class="game-area" aria-label="Tablero de memoria"></div>
+        <p style="margin-top:10px">
+          <button id="restart" class="ghost">Reiniciar juego</button>
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <footer>© 2025 CONECTADOS+. Todos los derechos reservados.</footer>
+
+  <!-- ====== MODAL VIDEOLLAMADA ====== -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Ventana de videollamada">
+    <div class="box">
+      <header style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+        <div style="display:flex; align-items:center; gap:10px">
+          <div class="avatar">RV</div>
+          <div><strong id="callTitle">Videollamada</strong><br><small>Simulación</small></div>
+        </div>
+        <div class="actions" style="margin-left:auto">
+          <button class="close" id="endCall">Colgar</button>
+        </div>
+      </header>
+      <div class="card pad" style="height:260px; display:grid; place-items:center; border-style:dashed">
+        <div style="text-align:center">
+          <div style="font-size:44px">📹</div>
+          <div>Conectando… (simulación)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ===== ENTRADA A PLATAFORMA ===== */
+  const landing = document.getElementById('landing');
+  const platform = document.getElementById('platform');
+  document.getElementById('btnEntrar').addEventListener('click', openApp);
+  document.getElementById('linkRespaldo').addEventListener('click', e=>{e.preventDefault(); openApp();});
+  function openApp(){ landing.style.display='none'; platform.style.display='block'; activarTab('conversaciones'); window.scrollTo({top:0, behavior:'smooth'}); }
+
+  /* ===== TABS ===== */
+  const tabs = document.querySelectorAll('.tab');
+  const secciones = document.querySelectorAll('.section');
+  function activarTab(id){ tabs.forEach(t=> t.classList.toggle('active', t.dataset.tab===id));
+    secciones.forEach(s=> s.classList.toggle('active', s.id===id)); }
+  tabs.forEach(t=> t.addEventListener('click', ()=> activarTab(t.dataset.tab)));
+
+  /* ===== CONVERSACIONES: CONTACTOS Y CHAT ===== */
+  const contactos = [
+    { ini:'AP', nombre:'Ana Pérez', nota:'Quito • Tejido y bingo', chat:[
+      'Hola, ¿te unes al taller de memoria hoy?','¡Sí! ¿A qué hora empieza?','A las 16h00. Te mando el enlace 😊'
+    ]},
+    { ini:'JM', nombre:'José Morales', nota:'Cuenca • Cocina tradicional', chat:[
+      '¡Hice la sopa de verduras! Quedó riquísima.','Qué bien, José. ¿Compartes foto?'
+    ]},
+    { ini:'LR', nombre:'Luz Rojas', nota:'Guayaquil • Baile suave', chat:[
+      '¿Mañana bailamos pasodoble?','¡De una! 17h00 me va perfecto.'
+    ]},
+    { ini:'CT', nombre:'Carmen Tello', nota:'Ambato • Club de lectura', chat:[
+      '¿Cuál es el capítulo para hoy?','El 3 y 4, nos vemos a las 18h00.'
+    ]},
+  ];
+  const avatar = document.getElementById('avatar');
+  const nombre = document.getElementById('nombre');
+  const nota = document.getElementById('nota');
+  const chat = document.getElementById('chat');
+  document.querySelectorAll('.pin').forEach(p=> p.addEventListener('click', ()=> cargarContacto(Number(p.dataset.id))));
+  function cargarContacto(i){
+    const c = contactos[i]; avatar.textContent=c.ini; nombre.textContent=c.nombre; nota.textContent=c.nota; chat.innerHTML='';
+    c.chat.forEach((texto,idx)=>{ const div=document.createElement('div'); div.className='bubble'+(idx%2?' me':''); div.textContent=texto; chat.appendChild(div); });
+  }
+  document.getElementById('btnMsg').addEventListener('click', ()=>{ const b=document.createElement('div'); b.className='bubble me'; b.textContent='¡Hola! (simulación)'; chat.appendChild(b); chat.scrollTop=chat.scrollHeight; });
+
+  /* ===== COCINA: DESPLEGABLES ===== */
+  document.querySelectorAll('.toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.target, box = document.getElementById(id), visible = box.style.display!=='none';
+      box.style.display = visible ? 'none' : 'block'; btn.textContent = visible ? 'Ver receta' : 'Ocultar';
+    });
+  });
+
+  /* ===== VIDEOLLAMADAS: MODAL ===== */
+  const modal = document.getElementById('modal');
+  const callTitle = document.getElementById('callTitle');
+  document.querySelectorAll('.join').forEach(b=>{
+    b.addEventListener('click', ()=>{ callTitle.textContent = b.dataset.title; modal.style.display='flex'; });
+  });
+  document.getElementById('endCall').addEventListener('click', ()=> modal.style.display='none');
+  modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.style.display='none'; });
+
+  /* ===== RECORDATORIOS ===== */
+  const remForm = document.getElementById('remForm');
+  const remList = document.getElementById('remList');
+  function agregarRecordatorio(texto, fecha, hora){
+    const item = document.createElement('div'); item.className='rem-item';
+    item.innerHTML = `
+      <input type="checkbox" aria-label="Hecho" />
+      <div style="flex:1"><strong>${texto}</strong><br><small>${fecha||'Fecha no definida'} ${hora? '• '+hora:''}</small></div>
+      <button class="ghost">Eliminar</button>
+    `;
+    item.querySelector('input').addEventListener('change', (e)=> item.classList.toggle('done', e.target.checked));
+    item.querySelector('button').addEventListener('click', ()=> item.remove());
+    remList.prepend(item);
+  }
+  remForm.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const texto = document.getElementById('remText').value.trim();
+    const fecha = document.getElementById('remDate').value;
+    const hora  = document.getElementById('remTime').value;
+    if(!texto) return;
+    agregarRecordatorio(texto, fecha, hora);
+    remForm.reset();
+  });
+  // ejemplos de arranque
+  agregarRecordatorio('Tomar medicación', new Date().toISOString().slice(0,10), '08:00');
+  agregarRecordatorio('Llamar a mi nieta', '', '18:00');
+
+  /* ===== PAGOS ===== */
+  document.querySelectorAll('.select').forEach(btn=>{
+    btn.addEventListener('click', ()=> alert(`Has elegido el plan ${btn.dataset.plan} por $${btn.dataset.price}/mes (simulación).`));
+  });
+
+  /* ===== JUEGO DE MEMORIA ===== */
+  const icons = ['🍎','🍌','🍇','🍓','🍒','🍊']; // 6 parejas (12 cartas)
+  let deck = [], open = [], lock = false, moves=0, matches=0;
+  const game = document.getElementById('game');
+  const movesEl = document.getElementById('moves');
+  const matchesEl = document.getElementById('matches');
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+
+  function setupGame(){
+    deck = shuffle([...icons, ...icons]);
+    game.innerHTML=''; open=[]; lock=false; moves=0; matches=0;
+    movesEl.textContent=moves; matchesEl.textContent=matches;
+    deck.forEach((ico,idx)=>{
+      const c = document.createElement('div'); c.className='card-mem'; c.dataset.icon=ico; c.dataset.index=idx;
+      c.innerHTML = `<div class="face front">✦</div><div class="face back">${ico}</div>`;
+      c.addEventListener('click', ()=> flipCard(c));
+      game.appendChild(c);
+    });
+  }
+  function flipCard(c){
+    if(lock || c.classList.contains('flip')) return;
+    c.classList.add('flip'); open.push(c);
+    if(open.length===2){
+      moves++; movesEl.textContent=moves;
+      const [a,b] = open; if(a.dataset.icon===b.dataset.icon){
+        matches++; matchesEl.textContent=matches; open=[]; if(matches===icons.length) setTimeout(()=> alert('¡Muy bien! Completaste el juego 🎉'), 200);
+      }else{
+        lock=true; setTimeout(()=>{ a.classList.remove('flip'); b.classList.remove('flip'); open=[]; lock=false; }, 650);
+      }
+    }
+  }
+  document.getElementById('restart').addEventListener('click', setupGame);
+  setupGame(); // inicial
+
+</script>
+</body>
+</html>
